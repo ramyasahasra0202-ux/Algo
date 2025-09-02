@@ -1,0 +1,31 @@
+// This Pine Script® code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0
+// © sandeepbeh
+
+//@version=6
+indicator("Reversal_Single", overlay = true)
+
+greencandle = open < close
+redcandle = open > close
+
+// ATR valueslength 
+length = input.int(title="Length", defval=7, minval=1)
+atrvalue = ta.rma(ta.tr(true), length)  // Store ATR in variable using RMA
+candleBody = math.abs(high - low)
+
+atr_condition = atrvalue > candleBody
+
+// Base signal conditions (on previous bar)
+single_buy_base  = ( close[1] < open[1] and close > open and low > low[1] and high < open[1] ) and atr_condition
+single_sell_base = ( close[1] > open[1] and close < open and high[1] > high and open[1] < low ) and atr_condition
+
+// Runtime filter applied on current candle relative to previous signal
+single_buy  = single_buy_base[1] and barstate.isnew and open >= close[1]
+single_sell = single_sell_base[1] and barstate.isnew and open <= close[1]
+
+
+// Plot buy and sell signals on chart
+plotshape(single_buy, title="Buy Signal", location=location.belowbar, color=color.green, style=shape.triangleup, size=size.small)
+plotshape(single_sell, title="Sell Signal", location=location.abovebar, color=color.red, style=shape.triangledown, size=size.small)
+
+if (single_buy or single_sell)
+    alert("Signal Detected!", freq = alert.freq_once_per_bar)
