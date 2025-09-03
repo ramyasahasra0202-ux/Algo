@@ -1,0 +1,17 @@
+//@version=6
+indicator(title="Moving Average Simple", shorttitle="SMA with EMA", overlay=true)
+
+// Inputs
+len     = input.int(9, minval=1, title="SMA Length")
+src     = input(close, title="Source")
+offset  = input.int(title="Offset", defval=0, minval=-500, maxval=500)
+
+// Base SMA
+sma_val = ta.sma(src, len)
+
+// SMA-based EMA
+sma_based_ema = ta.ema(sma_val, len)
+
+// Plots
+plot(sma_val, color=color.blue, title="SMA", offset=offset)
+plot(sma_based_ema, color=color.red, title="SMA-based EMA", offset=offset)
